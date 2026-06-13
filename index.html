@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برای وانیا 💜</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Vazirmatn',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:#0f0f1a;
+color:white;
+}
+
+.aurora{
+position:fixed;
+inset:0;
+overflow:hidden;
+z-index:-2;
+}
+
+.orb{
+position:absolute;
+border-radius:50%;
+filter:blur(100px);
+opacity:.7;
+animation:float 15s infinite ease-in-out;
+}
+
+.orb1{
+width:450px;
+height:450px;
+background:#ff6bd6;
+top:-100px;
+right:-100px;
+}
+
+.orb2{
+width:500px;
+height:500px;
+background:#8a6bff;
+left:-120px;
+bottom:-120px;
+animation-delay:2s;
+}
+
+.orb3{
+width:400px;
+height:400px;
+background:#5dbbff;
+top:40%;
+left:40%;
+animation-delay:5s;
+}
+
+@keyframes float{
+50%{
+transform:translate(60px,-40px) scale(1.15);
+}
+}
+
+.page{
+position:absolute;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.card{
+width:100%;
+max-width:800px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(25px);
+border:1px solid rgba(255,255,255,.15);
+border-radius:35px;
+padding:45px;
+text-align:center;
+box-shadow:0 25px 60px rgba(0,0,0,.3);
+}
+
+h1{
+font-size:2.6rem;
+margin-bottom:20px;
+}
+
+.text{
+font-size:1.3rem;
+line-height:2;
+}
+
+.buttons{
+margin-top:35px;
+display:flex;
+justify-content:center;
+gap:15px;
+}
+
+button{
+border:none;
+padding:16px 35px;
+border-radius:999px;
+font-size:1rem;
+cursor:pointer;
+transition:.3s;
+font-weight:700;
+}
+
+#yesBtn{
+background:white;
+color:#8a35ff;
+}
+
+#yesBtn:hover{
+transform:translateY(-4px) scale(1.05);
+}
+
+#noBtn{
+background:#ff4ea3;
+color:white;
+}
+
+.hidden{
+display:none;
+}
+
+.loader{
+width:100%;
+height:10px;
+background:rgba(255,255,255,.1);
+border-radius:999px;
+overflow:hidden;
+margin-top:25px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#ff6bd6,#8a6bff,#5dbbff);
+transition:width .2s;
+}
+
+.option-grid{
+display:grid;
+gap:15px;
+margin-top:25px;
+}
+
+.option{
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.15);
+padding:15px;
+border-radius:18px;
+cursor:pointer;
+transition:.3s;
+}
+
+.option:hover{
+transform:translateY(-3px);
+background:rgba(255,255,255,.12);
+}
+
+.fade{
+animation:fade .7s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:none;
+}
+}
+
+#cursorGlow{
+position:fixed;
+width:250px;
+height:250px;
+border-radius:50%;
+background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);
+pointer-events:none;
+transform:translate(-50%,-50%);
+}
+
+.small{
+font-size:1rem;
+opacity:.8;
+margin-top:15px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="aurora">
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+</div>
+
+<div id="cursorGlow"></div>
+
+<audio id="bgMusic" loop>
+<source src="love-story.mp3" type="audio/mpeg">
+</audio>
+
+<div class="page" id="page1">
+
+<div class="card fade">
+
+<h1>💜 چه خبر خانوم خوشگله</h1>
+
+<div class="text">
+دوست خوشگلم هنوز غمگینه میدونم...
+<br>
+میخوای یه کم حرف بزنیم؟ ✨
+</div>
+
+<div class="buttons">
+<button id="yesBtn">آره 💜</button>
+<button id="noBtn">نه 🙈</button>
+</div>
+
+<div class="small">
+قول میدم فقط چند دقیقه حواستو پرت کنم 😌
+</div>
+
+</div>
+
+</div>
+
+<div class="page hidden" id="loadingPage">
+
+<div class="card">
+
+<h1>✨ یه لحظه...</h1>
+
+<div class="text">
+یه پیام کوچولو در حال آماده شدنه...
+</div>
+
+<div class="loader">
+<div class="bar" id="bar"></div>
+</div>
+
+</div>
+
+</div>
+
+<div class="page hidden" id="page2">
+
+<div class="card fade">
+
+<h1>🌷 شوخی میکنم</h1>
+
+<div id="content"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const noBtn = document.getElementById("noBtn");
+
+const texts = [
+"مطمئنی؟ 🥺",
+"یه بار دیگه فکر کن 😭",
+"وانیاااا 😭",
+"آره بهتره 😌",
+"هنوز نه؟ 😑",
+"داری اذیتم میکنی 😂",
+"بیا آره رو بزن 🌸",
+"آخرین اخطار 🚨",
+"فقط آره قبوله 😎",
+"خب دیگه تسلیم شو 😂"
+];
+
+let index=0;
+
+function moveButton(){
+
+const x=Math.random()*(window.innerWidth-180);
+const y=Math.random()*(window.innerHeight-100);
+
+noBtn.style.position="fixed";
+noBtn.style.left=x+"px";
+noBtn.style.top=y+"px";
+
+noBtn.innerText=texts[index%texts.length];
+index++;
+
+}
+
+noBtn.addEventListener("mouseenter",moveButton);
+noBtn.addEventListener("click",moveButton);
+
+document.addEventListener("mousemove",(e)=>{
+
+const glow=document.getElementById("cursorGlow");
+
+glow.style.left=e.clientX+"px";
+glow.style.top=e.clientY+"px";
+
+});
+
+function playMusic(){
+
+document.getElementById("bgMusic").play().catch(()=>{});
+
+}
+
+window.addEventListener("click",playMusic,{once:true});
+
+document.getElementById("yesBtn").onclick=()=>{
+
+playMusic();
+
+document.getElementById("page1").classList.add("hidden");
+document.getElementById("loadingPage").classList.remove("hidden");
+
+let percent=0;
+
+const bar=document.getElementById("bar");
+
+const interval=setInterval(()=>{
+
+percent+=2;
+
+bar.style.width=percent+"%";
+
+if(percent>=100){
+
+clearInterval(interval);
+
+setTimeout(showMainContent,500);
+
+}
+
+},40);
+
+};
+
+function showMainContent(){
+
+document.getElementById("loadingPage").classList.add("hidden");
+document.getElementById("page2").classList.remove("hidden");
+
+const content=document.getElementById("content");
+
+content.innerHTML=`
+
+<div class="text" style="margin-top:20px">
+
+سعی کن زود حالت خوب شه 💜
+<br><br>
+
+دلم واست تنگ شده 🌷
+<br><br>
+
+میدونم بعضی روزا سخت میگذرن...
+<br><br>
+
+میدونم گاهی آدم فقط دلش میخواد یه گوشه بشینه و به هیچی فکر نکنه.
+<br><br>
+
+ولی تو خیلی قوی‌تری از چیزی هستی که فکر میکنی ✨
+
+</div>
+
+<div class="option-grid">
+
+<div class="option" onclick="answer1()">
+😊 بهترم
+</div>
+
+<div class="option" onclick="answer2()">
+😐 معمولی
+</div>
+
+<div class="option" onclick="answer3()">
+😔 هنوز ناراحتم
+</div>
+
+</div>
+
+`;
+
+}
+
+function answer1(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="text">
+
+همینو میخواستم بشنوم 😌
+<br><br>
+
+امیدوارم امروزت از چیزی که فکر میکنی قشنگ‌تر تموم بشه.
+<br><br>
+
+و یادت نره...
+<br><br>
+
+لبخند بهت میاد 💜
+
+</div>
+
+`;
+
+}
+
+function answer2(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="text">
+
+معمولی هم خوبه 😌
+<br><br>
+
+لازم نیست همیشه فوق‌العاده باشی.
+<br><br>
+
+بعضی وقتا فقط ادامه دادن کافیه ✨
+
+</div>
+
+`;
+
+}
+
+function answer3(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="text">
+
+باشه...
+<br><br>
+
+پس فعلاً قرار نیست ادای آدمای خوشحال رو دربیاری 😌
+<br><br>
+
+هیچ اشکالی هم نداره.
+<br><br>
+
+بعضی وقتا فقط رد کردن یه روز خودش یه موفقیته.
+<br><br>
+
+فقط خواستم حواست چند دقیقه از همه چی پرت بشه.
+<br><br>
+
+و یادت بیاد که آدمای خوبی دور و برت هستن.
+<br><br>
+
+حتی وقتی خودت حسش نمیکنی 💜
+
+</div>
+
+<div class="option-grid">
+
+<div class="option" onclick="smileYes()">
+😊 باشه یه لبخند کوچولو
+</div>
+
+<div class="option" id="fakeNo">
+🙄 نه
+</div>
+
+</div>
+
+`;
+
+setTimeout(()=>{
+
+const fake=document.getElementById("fakeNo");
+
+fake.addEventListener("mouseenter",()=>{
+
+fake.innerText="Error 404 😂";
+
+});
+
+},100);
+
+}
+
+function smileYes(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="text">
+
+همین کافیه 🌷
+<br><br>
+
+نمیدونم امروز چی شده...
+<br><br>
+
+نمیدونم چرا ناراحتی...
+<br><br>
+
+فقط خواستم چند دقیقه حواست از همه چی پرت بشه.
+<br><br>
+
+و یادت بیاد که...
+<br><br>
+
+آدمای خوبی دور و برت هستن.
+<br><br>
+
+حتی وقتی خودت حسش نمیکنی ✨
+<br><br><br>
+
+💜 برای وانیا 💜
+
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
